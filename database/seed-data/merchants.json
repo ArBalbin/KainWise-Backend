@@ -1,0 +1,46 @@
+[
+  {
+    "name": "Lola Nena's Carinderia",
+    "description": "Home-style ulam near the public market.",
+    "area": "Naga City",
+    "barangay": "Dinaga",
+    "address": "Gen. Luna St., Dinaga, Naga City",
+    "contact": "0917 000 0001",
+    "status": "verified",
+    "owner": { "name": "Nena Reyes", "email": "nena@kainwise.test" },
+    "menu": [
+      { "name": "Pork Adobo (1 order)", "price": 85, "servings": 1, "recipe": "Pork Adobo" },
+      { "name": "Ginisang Monggo", "price": 45, "servings": 1, "recipe": "Ginisang Monggo" },
+      { "name": "Plain Rice", "price": 15, "servings": 1 }
+    ]
+  },
+  {
+    "name": "Bicol Express Eatery",
+    "description": "Spicy Bicolano dishes and soups.",
+    "area": "Naga City",
+    "barangay": "Peñafrancia",
+    "address": "Balatas Rd., Peñafrancia, Naga City",
+    "contact": "0917 000 0002",
+    "status": "verified",
+    "owner": { "name": "Jun Dela Cruz", "email": "jun@kainwise.test" },
+    "menu": [
+      { "name": "Ginataang Kalabasa", "price": 55, "servings": 1, "recipe": "Ginataang Kalabasa" },
+      { "name": "Pork Sinigang (good for 2)", "price": 160, "servings": 2, "recipe": "Pork Sinigang" },
+      { "name": "Chicken Tinola", "price": 90, "servings": 1, "recipe": "Chicken Tinola" }
+    ]
+  },
+  {
+    "name": "Silog Hub NCF",
+    "description": "All-day silog meals for students.",
+    "area": "Naga City",
+    "barangay": "Abella",
+    "address": "M.T. Villanueva Ave., Naga City",
+    "contact": "0917 000 0003",
+    "status": "pending",
+    "owner": { "name": "Mae Santos", "email": "mae@kainwise.test" },
+    "menu": [
+      { "name": "Bangsilog", "price": 95, "servings": 1, "recipe": "Fried Bangus with Egg and Rice" },
+      { "name": "Tapsilog", "price": 99, "servings": 1 }
+    ]
+  }
+]

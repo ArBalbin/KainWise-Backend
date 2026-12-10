@@ -1,0 +1,141 @@
+[
+  {
+    "name": "Pork Adobo",
+    "description": "Classic Filipino pork stewed in soy sauce, vinegar and garlic.",
+    "category": "ulam",
+    "servings": 4,
+    "prepTime": 10,
+    "cookTime": 45,
+    "instructions": [
+      "Marinate pork in soy sauce and garlic for 10 minutes.",
+      "Sear the pork in oil until lightly browned.",
+      "Add marinade, vinegar, bay leaf and pepper; do not stir until it boils.",
+      "Simmer for 35-40 minutes until tender and the sauce reduces."
+    ],
+    "ingredients": [
+      { "name": "Pork Belly", "quantity": 500, "unit": "g" },
+      { "name": "Soy Sauce", "quantity": 80, "unit": "ml" },
+      { "name": "Vinegar", "quantity": 60, "unit": "ml" },
+      { "name": "Garlic", "quantity": 30, "unit": "g" },
+      { "name": "Bay Leaf", "quantity": 1, "unit": "pack", "optional": true },
+      { "name": "Black Pepper", "quantity": 2, "unit": "g" },
+      { "name": "Cooking Oil", "quantity": 2, "unit": "tbsp" }
+    ]
+  },
+  {
+    "name": "Chicken Tinola",
+    "description": "Ginger-based chicken soup with sayote and malunggay.",
+    "category": "soup",
+    "servings": 4,
+    "prepTime": 10,
+    "cookTime": 35,
+    "instructions": [
+      "Sauté ginger, garlic and onion in oil.",
+      "Add chicken and fish sauce; cook until lightly browned.",
+      "Pour in 1 L water and simmer for 20 minutes.",
+      "Add sayote; cook 5 minutes. Add malunggay and turn off heat."
+    ],
+    "ingredients": [
+      { "name": "Chicken", "quantity": 500, "unit": "g" },
+      { "name": "Ginger", "quantity": 30, "unit": "g" },
+      { "name": "Garlic", "quantity": 10, "unit": "g" },
+      { "name": "Onion", "quantity": 50, "unit": "g" },
+      { "name": "Sayote", "quantity": 1, "unit": "pc" },
+      { "name": "Malunggay", "quantity": 1, "unit": "bundle" },
+      { "name": "Fish Sauce", "quantity": 30, "unit": "ml" },
+      { "name": "Cooking Oil", "quantity": 1, "unit": "tbsp" }
+    ]
+  },
+  {
+    "name": "Pork Sinigang",
+    "description": "Sour tamarind soup with pork and vegetables.",
+    "category": "soup",
+    "servings": 4,
+    "prepTime": 15,
+    "cookTime": 60,
+    "instructions": [
+      "Boil pork with onion and tomato for 40 minutes until tender.",
+      "Add radish and string beans; cook 5 minutes.",
+      "Stir in sinigang mix and fish sauce to taste.",
+      "Add kangkong, cook 1 minute, then serve."
+    ],
+    "ingredients": [
+      { "name": "Pork Belly", "quantity": 500, "unit": "g" },
+      { "name": "Sinigang Mix", "quantity": 1, "unit": "pack" },
+      { "name": "Tomato", "quantity": 150, "unit": "g" },
+      { "name": "Onion", "quantity": 80, "unit": "g" },
+      { "name": "Radish", "quantity": 200, "unit": "g" },
+      { "name": "String Beans", "quantity": 1, "unit": "bundle" },
+      { "name": "Kangkong", "quantity": 1, "unit": "bundle" },
+      { "name": "Fish Sauce", "quantity": 20, "unit": "ml" }
+    ]
+  },
+  {
+    "name": "Ginisang Monggo",
+    "description": "Sautéed mung bean stew with malunggay — cheap and filling.",
+    "category": "ulam",
+    "servings": 4,
+    "prepTime": 10,
+    "cookTime": 50,
+    "instructions": [
+      "Boil mung beans in 1.5 L water for 35-40 minutes until soft.",
+      "Sauté garlic, onion and tomato in oil.",
+      "Add the cooked monggo and season with fish sauce.",
+      "Add malunggay leaves, simmer 2 minutes and serve."
+    ],
+    "ingredients": [
+      { "name": "Mung Beans", "quantity": 250, "unit": "g" },
+      { "name": "Garlic", "quantity": 10, "unit": "g" },
+      { "name": "Onion", "quantity": 50, "unit": "g" },
+      { "name": "Tomato", "quantity": 100, "unit": "g" },
+      { "name": "Malunggay", "quantity": 1, "unit": "bundle" },
+      { "name": "Fish Sauce", "quantity": 20, "unit": "ml" },
+      { "name": "Cooking Oil", "quantity": 1, "unit": "tbsp" }
+    ]
+  },
+  {
+    "name": "Ginataang Kalabasa",
+    "description": "Squash and string beans in coconut milk — a Bicol favorite.",
+    "category": "ulam",
+    "servings": 4,
+    "prepTime": 10,
+    "cookTime": 25,
+    "instructions": [
+      "Sauté garlic and onion in oil.",
+      "Add squash and coconut milk; simmer 10 minutes.",
+      "Add string beans and chili; cook 5 minutes.",
+      "Season with fish sauce and serve."
+    ],
+    "ingredients": [
+      { "name": "Squash", "quantity": 500, "unit": "g" },
+      { "name": "String Beans", "quantity": 1, "unit": "bundle" },
+      { "name": "Coconut Milk", "quantity": 1, "unit": "can" },
+      { "name": "Garlic", "quantity": 10, "unit": "g" },
+      { "name": "Onion", "quantity": 50, "unit": "g" },
+      { "name": "Siling Labuyo", "quantity": 5, "unit": "g", "optional": true },
+      { "name": "Fish Sauce", "quantity": 15, "unit": "ml" },
+      { "name": "Cooking Oil", "quantity": 1, "unit": "tbsp" }
+    ]
+  },
+  {
+    "name": "Fried Bangus with Egg and Rice",
+    "description": "Simple silog-style meal: fried milkfish, egg and garlic rice.",
+    "category": "breakfast",
+    "servings": 2,
+    "prepTime": 5,
+    "cookTime": 20,
+    "instructions": [
+      "Season bangus with salt and pepper; fry until crisp.",
+      "Fry garlic in oil, add rice and toss for garlic rice.",
+      "Fry eggs sunny side up and serve together."
+    ],
+    "ingredients": [
+      { "name": "Bangus", "quantity": 400, "unit": "g" },
+      { "name": "Egg", "quantity": 2, "unit": "pc" },
+      { "name": "Rice", "quantity": 300, "unit": "g" },
+      { "name": "Garlic", "quantity": 10, "unit": "g" },
+      { "name": "Salt", "quantity": 5, "unit": "g" },
+      { "name": "Cooking Oil", "quantity": 4, "unit": "tbsp" }
+    ]
+  }
+]
