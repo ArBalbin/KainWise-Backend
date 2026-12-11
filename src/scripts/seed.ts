@@ -161,7 +161,7 @@ async function main() {
     // demo regular user
     await em.save(em.create(User, {
       name: 'Juan Dela Cruz', email: 'juan@kainwise.test',
-      passwordHash: await bcrypt.hash('User@1234', rounds), role: 'user',
+      passwordHash: await bcrypt.hash(process.env.SEED_USER_PASSWORD ?? 'User@1234', rounds), role: 'user',
     }));
 
     // sample menu reviews (feedback with targetType = 'menu')
