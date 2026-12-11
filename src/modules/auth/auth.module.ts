@@ -30,6 +30,7 @@ export class RegisterDto {
   @IsOptional() @IsString() @MaxLength(100) area?: string;
   @IsOptional() @IsString() @MaxLength(255) address?: string;
   @IsOptional() @IsString() @MaxLength(50) contact?: string;
+  @IsOptional() @IsString() @MaxLength(120) hours?: string;
 }
 
 export class LoginDto {
@@ -96,6 +97,7 @@ export class AuthService {
             area: dto.area ?? 'Naga City',
             address: dto.address ?? null,
             contact: dto.contact ?? null,
+            hours: dto.hours ?? null,
             status: 'pending',
           }),
         );

@@ -1,0 +1,30 @@
+[
+  {
+    "user": "juan@kainwise.test",
+    "menuItem": "Pork Adobo (1 order)",
+    "rating": 5,
+    "subject": "Sulit!",
+    "message": "Malambot ang karne at tama ang alat. Babalik ako."
+  },
+  {
+    "user": "juan@kainwise.test",
+    "menuItem": "Ginisang Monggo",
+    "rating": 4,
+    "subject": "Masarap at mura",
+    "message": "Busog na sa ₱45, kulang lang ng konting asin."
+  },
+  {
+    "user": null,
+    "menuItem": "Chicken Tinola",
+    "rating": 3,
+    "subject": "Okay lang",
+    "message": "Medyo matabang ang sabaw pero malaki ang serving."
+  },
+  {
+    "user": "juan@kainwise.test",
+    "menuItem": "Ginataang Kalabasa",
+    "rating": 5,
+    "subject": "Paborito ko",
+    "message": "Tamang anghang, creamy ang gata."
+  }
+]

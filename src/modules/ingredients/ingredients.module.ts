@@ -8,7 +8,8 @@ import {
 } from 'class-validator';
 import { In, Repository } from 'typeorm';
 import { AuthUser, ClientIp, CurrentUser, Public, Roles } from '../../common/auth';
-import { Unit, UNITS } from '../../common/constants';
+import { Allergen, Unit, UNITS } from '../../common/constants';
+import { AllergensField } from '../../common/food-meta.dto';
 import { convert, round2 } from '../../common/units';
 import { ActivityService } from '../activity/activity.module';
 import { Ingredient, IngredientPrice, RecipeIngredient } from '../../entities';
@@ -25,9 +26,18 @@ export class CreateIngredientDto {
   @IsString() @IsNotEmpty() @MaxLength(100) name: string;
   @IsOptional() @IsString() @MaxLength(50) category?: string;
   @IsIn(UNITS) defaultUnit: Unit;
+  /** fish, shellfish, egg, soy, peanut, gluten, dairy */
+  @AllergensField() allergens?: Allergen[];
   @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) price?: number;
   @IsOptional() @IsString() @MaxLength(100) source?: string;
   @IsOptional() @IsString() @MaxLength(100) location?: string;
+}
+
+export class UpdateIngredientDto {
+  @IsOptional() @IsString() @IsNotEmpty() @MaxLength(100) name?: string;
+  @IsOptional() @IsString() @MaxLength(50) category?: string;
+  @IsOptional() @IsIn(UNITS) defaultUnit?: Unit;
+  @AllergensField() allergens?: Allergen[];
 }
 
 class IngredientQueryDto {
@@ -131,7 +141,10 @@ export class IngredientsService {
 
   async create(dto: CreateIngredientDto, actor: AuthUser, ip: string | null) {
     const ing = await this.repo.save(
-      this.repo.create({ name: dto.name.trim(), category: dto.category ?? null, defaultUnit: dto.defaultUnit }),
+      this.repo.create({
+        name: dto.name.trim(), category: dto.category ?? null, defaultUnit: dto.defaultUnit,
+        allergens: dto.allergens ?? [],
+      }),
     );
     if (dto.price !== undefined) {
       await this.priceRepo.save(
@@ -145,8 +158,16 @@ export class IngredientsService {
         }),
       );
     }
-    await this.activity.log(actor, 'INGREDIENT_CREATE', 'ingredient', ing.id, { name: ing.name, price: dto.price }, ip);
+    await this.activity.log(actor, 'INGREDIENT_CREATE', 'ingredient', ing.id, { name: ing.name, price: dto.price, allergens: ing.allergens }, ip);
     return this.findOne(ing.id);
+  }
+
+  async update(id: number, dto: UpdateIngredientDto, actor: AuthUser, ip: string | null) {
+    const ing = await this.repo.findOneBy({ id });
+    if (!ing) throw new NotFoundException('Ingredient not found');
+    await this.repo.update(id, dto as Partial<Ingredient>);
+    await this.activity.log(actor, 'INGREDIENT_UPDATE', 'ingredient', id, { name: ing.name, from: { allergens: ing.allergens }, changes: dto }, ip);
+    return this.findOne(id);
   }
 
   async updatePrice(id: number, dto: UpdatePriceDto, actor: AuthUser, ip: string | null) {
@@ -190,6 +211,11 @@ export class IngredientsController {
   @Post() @Roles('admin')
   create(@Body() dto: CreateIngredientDto, @CurrentUser() u: AuthUser, @ClientIp() ip: string | null) {
     return this.service.create(dto, u, ip);
+  }
+
+  @Put(':id') @Roles('admin')
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateIngredientDto, @CurrentUser() u: AuthUser, @ClientIp() ip: string | null) {
+    return this.service.update(id, dto, u, ip);
   }
 
   @Put(':id/price') @Roles('admin')

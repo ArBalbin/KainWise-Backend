@@ -39,6 +39,7 @@ CREATE TABLE ingredients (
   name          VARCHAR(100) NOT NULL,
   category      VARCHAR(50)  NULL,
   default_unit  ENUM('g','kg','ml','l','tsp','tbsp','cup','pc','pack','bundle','can','clove') NOT NULL,
+  allergens     JSON         NULL,          -- e.g. ["fish"]; recipe allergens are computed from these
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_ingredients_name (name)
@@ -75,6 +76,10 @@ CREATE TABLE recipes (
   cook_time_min   INT UNSIGNED NULL,
   instructions    TEXT         NULL,          -- newline-separated steps
   image_url       VARCHAR(500) NULL,
+  difficulty      VARCHAR(20)  NULL,          -- e.g. easy / medium / hard
+  tags            JSON         NULL,          -- e.g. ["no-pork","high-protein"]
+  meal_types      JSON         NULL,          -- e.g. ["lunch","dinner"]
+  nutrition       JSON         NULL,          -- per serving: {calories, protein, carbs, fat, fiber}
   created_by      INT UNSIGNED NULL,
   created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -110,6 +115,7 @@ CREATE TABLE merchants (
   barangay     VARCHAR(100) NULL,           -- e.g. 'Dinaga'
   address      VARCHAR(255) NULL,
   contact      VARCHAR(50)  NULL,
+  hours        VARCHAR(120) NULL,           -- e.g. '6:00 AM - 8:00 PM'
   latitude     DECIMAL(10,7) NULL,
   longitude    DECIMAL(10,7) NULL,
   status       ENUM('pending','verified','suspended') NOT NULL DEFAULT 'pending',
@@ -132,7 +138,12 @@ CREATE TABLE menu_items (
   price         DECIMAL(10,2) NOT NULL,
   servings      INT UNSIGNED  NOT NULL DEFAULT 1,
   is_available  TINYINT(1)    NOT NULL DEFAULT 1,
+  is_limited    TINYINT(1)    NOT NULL DEFAULT 0,
   image_url     VARCHAR(500)  NULL,
+  allergens     JSON          NULL,          -- NULL = not declared yet, [] = declared: no allergens
+  tags          JSON          NULL,
+  meal_types    JSON          NULL,
+  nutrition     JSON          NULL,
   created_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT chk_menu_price    CHECK (price >= 0),
@@ -189,13 +200,17 @@ CREATE TABLE feedback (
   subject         VARCHAR(150) NOT NULL,
   message         TEXT         NOT NULL,
   rating          TINYINT UNSIGNED NULL,
+  target_type     ENUM('recipe','menu','ingredient') NULL,  -- what is being reviewed
+  target_id       INT UNSIGNED NULL,
   status          ENUM('open','in_review','resolved','dismissed') NOT NULL DEFAULT 'open',
   admin_response  TEXT         NULL,
   created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT chk_feedback_rating CHECK (rating IS NULL OR rating BETWEEN 1 AND 5),
   CONSTRAINT fk_feedback_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
-  KEY idx_feedback_status (status)
+  CONSTRAINT chk_feedback_target CHECK ((target_type IS NULL) = (target_id IS NULL)),
+  KEY idx_feedback_status (status),
+  KEY idx_feedback_target (target_type, target_id)
 ) ENGINE=InnoDB;
 
 -- -------------------------------------------------------------

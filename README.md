@@ -22,7 +22,9 @@ Check it's running: `GET http://localhost:3000/health`.
 | `npm run start:dev` | Dev server with auto-reload |
 | `npm run build && npm run start:prod` | Production build |
 
-You can also run the SQL yourself: `mysql -u root -p < database/schema.sql`.
+**Already have the DB from an earlier version?** Run the files in `database/migrations/` in order (`001_allergens_tags_nutrition.sql`, then `002_hours_reviews_soldout.sql`) once in Workbench. They add the new columns without deleting your data.
+
+**Or set up the DB in MySQL Workbench (no Node needed):** open and run `database/schema.sql`, then `database/seed.sql` (run the seed only once, on empty tables). Then just `npm run start:dev`.
 
 ### Seed accounts
 
@@ -93,12 +95,34 @@ Errors always look like: `{ statusCode, message, error, path, timestamp }`. `mes
 | POST | `/auth/login` | 🔓 | `{ email, password }` → `{ accessToken, user }` |
 | GET | `/auth/me` | 👤 | `{ user, merchant }` (merchant is null for non-merchants) |
 
+### Food metadata (allergens, tags, meal types, nutrition)
+Allowed values. Anything else returns **400**. Values are lowercased automatically.
+
+| Field | Allowed values |
+|---|---|
+| `allergens` | `fish shellfish egg soy peanut gluten dairy` |
+| `tags` | `vegetarian vegan pescatarian no-pork high-protein low-calorie` |
+| `mealTypes` | `breakfast lunch dinner merienda` |
+| `nutrition` | object, per serving: `{ calories, protein, carbs, fat, fiber }`. All optional, numbers ≥ 0. Other keys are rejected |
+| `difficulty` | text up to 20 characters (recipes only), e.g. `easy`, `medium`, `hard` |
+
+- **Ingredients** have `allergens` (always an array, `[]` = none).
+- **Recipes** get `allergens` **computed** from their ingredients, including optional ones, so it can't be set directly. A recipe also has `tags`, `mealTypes`, `nutrition` and `difficulty`.
+- **Menu items** have `allergens`, `tags`, `mealTypes`, `nutrition` and `isLimited` (default `false`).
+  ⚠️ For menu items, `allergens: null` means **not declared yet**, while `allergens: []` means **declared: no allergens**. Show these differently in the UI.
+- Filters on `GET /recipes`, `GET /menu`, `/recommend/cook` and `/recommend/buy`:
+  - `excludeAllergens=fish,dairy` hides anything containing those allergens. On menus it **also hides items with undeclared allergens**, because their safety can't be confirmed.
+  - `tags=no-pork,high-protein` returns only items that have **all** of these tags (recipes and menu).
+  - `mealType=breakfast` returns items with **any** of these meal types (recipes and menu).
+  - `difficulty=easy` works on recipes only.
+  - `isLimited=true` works on the menu only.
+
 ### Recipes
 | Method | Path | Access | Notes |
 |---|---|---|---|
 | GET | `/recipes` | 🔓 | Query: `search, category, maxCost, location`. Each recipe includes `estimatedCost { total, totalWithOptional, perServing, complete }` |
 | GET | `/recipes/:id` | 🔓 | Query: `servings` (rescales quantities and cost), `location`. `ingredients[]` includes a cost for each line |
-| POST | `/recipes` | 🛡 | `{ name, servings, description?, category?, prepTimeMin?, cookTimeMin?, instructions?: string[], imageUrl?, ingredients: [{ ingredientId, quantity, unit, isOptional? }] }` |
+| POST | `/recipes` | 🛡 | `{ name, servings, description?, category?, prepTimeMin?, cookTimeMin?, instructions?: string[], imageUrl?, difficulty?, tags?, mealTypes?, nutrition?, ingredients: [{ ingredientId, quantity, unit, isOptional? }] }` |
 | PUT | `/recipes/:id` | 🛡 | Any subset of the fields above. Sending `ingredients` replaces the whole list |
 | DELETE | `/recipes/:id` | 🛡 | 204 |
 
@@ -107,7 +131,8 @@ Errors always look like: `{ statusCode, message, error, path, timestamp }`. `mes
 |---|---|---|---|
 | GET | `/ingredients` | 🔓 | Query: `search, category, location`. Each item includes `currentPrice` |
 | GET | `/ingredients/:id` | 🔓 | Includes `priceHistory` (last 30) |
-| POST | `/ingredients` | 🛡 | `{ name, defaultUnit, category?, price?, source?, location? }` |
+| POST | `/ingredients` | 🛡 | `{ name, defaultUnit, category?, allergens?, price?, source?, location? }` |
+| PUT | `/ingredients/:id` | 🛡 | `{ name?, category?, defaultUnit?, allergens? }`. Use this to fix an ingredient's allergens |
 | PUT | `/ingredients/:id/price` | 🛡 | `{ price (≥0), unit?, source?, location? }`. Adds a row to the price history |
 
 ### Merchants
@@ -115,15 +140,15 @@ Errors always look like: `{ statusCode, message, error, path, timestamp }`. `mes
 |---|---|---|---|
 | GET | `/merchants` | 🔓 | Query: `search, area, barangay`. Public users only see **verified** stores. Admins can also filter by `status` |
 | GET | `/merchants/me` | 🏪 | The logged-in merchant's own store with its full menu |
-| GET | `/merchants/:id` | 🔓 | Includes `menuItems`. Pending or suspended stores are visible only to their owner and admins |
-| PUT | `/merchants/:id` | 🏪/🛡 | `{ name?, description?, area?, barangay?, address?, contact?, latitude?, longitude? }` |
+| GET | `/merchants/:id` | 🔓 | Includes `menuItems`, sold-out ones too (listed last). Pending or suspended stores are visible only to their owner and admins |
+| PUT | `/merchants/:id` | 🏪/🛡 | `{ name?, description?, area?, barangay?, address?, contact?, hours?, latitude?, longitude? }`. `hours` is free text up to 120 characters, e.g. `"6:00 AM - 8:00 PM"` |
 | PUT | `/merchants/:id/status` | 🛡 | `{ status: "pending"\|"verified"\|"suspended", reason? }` |
 
 ### Menu
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| GET | `/menu` | 🔓 | Query: `merchantId, recipeId, search, barangay, maxPrice`. Only items that are available from verified stores, unless the owner or an admin is asking for their own `merchantId` |
-| POST | `/menu` | 🏪/🛡 | `{ name, price (≥0), servings?, recipeId?, description?, isAvailable?, imageUrl? }`. Admins must also send `merchantId` |
+| GET | `/menu` | 🔓 | Query: `merchantId, recipeId, search, barangay, maxPrice, available`. Returns items from **verified** stores, **including sold-out ones** (`isAvailable: false`) so the UI can show a "Sold out" label. Sold-out items are listed last. `available=true` hides them |
+| POST | `/menu` | 🏪/🛡 | `{ name, price (≥0), servings?, recipeId?, description?, isAvailable?, isLimited?, imageUrl?, allergens?, tags?, mealTypes?, nutrition? }`. Admins must also send `merchantId` |
 | PUT | `/menu/:id` | 🏪/🛡 | Any subset of the fields above |
 | DELETE | `/menu/:id` | 🏪/🛡 | 204 |
 
@@ -141,16 +166,27 @@ A suspended merchant can't edit their store or menu.
 ### Feedback
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| POST | `/feedback` | 🔓 | `{ subject, message, type?: bug\|suggestion\|price_report\|merchant_report\|other, rating?: 1-5 }`. If a token is sent, the feedback is linked to that user |
-| GET | `/feedback` | 🛡 | Query: `status, type` |
+| POST | `/feedback` | 🔓 | `{ subject, message, type?: bug\|suggestion\|price_report\|merchant_report\|other, rating?: 1-5, targetType?: recipe\|menu\|ingredient, targetId? }`. Send `targetType` and `targetId` together or not at all, and the target must exist. If a token is sent, the feedback is linked to that user |
+| GET | `/feedback/reviews` | 🔓 | Query: `menuItemId` **or** `merchantId` (exactly one), plus `page` and `limit`. Returns `{ count, averageRating, reviews: [{ id, rating, subject, message, createdAt, user: { name } \| null, menuItem: { id, name } }] }`. Only includes rated `targetType: "menu"` feedback that hasn't been dismissed. Shows the reviewer's **name only**, never their email. `user: null` means the review was anonymous |
+| GET | `/feedback` | 🛡 | Query: `status, type, targetType, targetId` |
 | PUT | `/feedback/:id` | 🛡 | `{ status?: open\|in_review\|resolved\|dismissed, adminResponse? }` |
+
+Setting a review's status to `dismissed` hides it from the public reviews.
+
+### Users (admin)
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | `/users` | 🛡 | Query: `search` (name or email), `role`, `page`, `limit`. Returns `{ data: [{ id, name, email, role }], total, page, limit }`. Password hashes are never returned |
+| PUT | `/users/:id/role` | 🛡 | `{ role: "user"\|"merchant"\|"admin" }`. Admins **can't change their own role** (403). Logged as `USER_ROLE_UPDATE` |
+
+Changing someone's role to `merchant` doesn't create a store for them. Merchants who sign up through `/auth/register` get one automatically.
 
 ### Activity log (FR 15)
 | Method | Path | Access | Notes |
 |---|---|---|---|
 | GET | `/activity` | 🛡 | Query: `role, action, entityType, actorId, page, limit`. Returns `{ data, total, page, limit }` |
 
-These actions are logged: `INGREDIENT_CREATE, INGREDIENT_PRICE_UPDATE, RECIPE_CREATE/UPDATE/DELETE, MERCHANT_UPDATE, MERCHANT_STATUS_UPDATE, MENU_CREATE/UPDATE/DELETE, FEEDBACK_UPDATE`.
+These actions are logged: `INGREDIENT_CREATE, INGREDIENT_UPDATE, INGREDIENT_PRICE_UPDATE, RECIPE_CREATE/UPDATE/DELETE, MERCHANT_UPDATE, MERCHANT_STATUS_UPDATE, MENU_CREATE/UPDATE/DELETE, FEEDBACK_UPDATE, USER_ROLE_UPDATE`.
 
 ### Recommendations
 All three are 🔓. If you send a token, the user's saved pantry can be used.
@@ -166,7 +202,7 @@ If `ingredientIds` is left out and the user is logged in, the pantry is used. Re
 ```json
 { "budget": 100, "people": 2, "barangay": "Dinaga", "limit": 10 }
 ```
-Each result has `orders, total, perPerson, remainingBudget`, plus `homeCookCost` and `cheaperToCookBy` when the menu item is linked to a recipe.
+Sold-out items are never included. Each result has `orders, total, perPerson, remainingBudget`, plus `homeCookCost` and `cheaperToCookBy` when the menu item is linked to a recipe.
 
 **POST `/compare`**: cook at home vs. buy
 ```json

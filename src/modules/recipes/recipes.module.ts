@@ -11,7 +11,8 @@ import {
 } from 'class-validator';
 import { DataSource, In, Repository } from 'typeorm';
 import { AuthUser, ClientIp, CurrentUser, Public, Roles } from '../../common/auth';
-import { Unit, UNITS } from '../../common/constants';
+import { ALLERGENS, Allergen, MealType, Tag, Unit, UNITS } from '../../common/constants';
+import { AllergensField, MealTypesField, NutritionDto, TagsField } from '../../common/food-meta.dto';
 import { round2 } from '../../common/units';
 import { Ingredient, Recipe, RecipeIngredient } from '../../entities';
 import { ActivityService } from '../activity/activity.module';
@@ -38,6 +39,11 @@ export class CreateRecipeDto {
   @IsString()
   instructions?: string;
   @IsOptional() @IsUrl() imageUrl?: string;
+  @IsOptional() @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @IsString() @MaxLength(20) difficulty?: string;
+  @TagsField() tags?: Tag[];
+  @MealTypesField() mealTypes?: MealType[];
+  @IsOptional() @ValidateNested() @Type(() => NutritionDto) nutrition?: NutritionDto | null;
   @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => RecipeIngredientDto)
   ingredients: RecipeIngredientDto[];
 }
@@ -49,6 +55,18 @@ class RecipeQueryDto {
   @IsOptional() @IsString() category?: string;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0) maxCost?: number;
   @IsOptional() @IsString() location?: string;
+  /** Hide recipes containing any of these, e.g. ?excludeAllergens=fish,dairy */
+  @AllergensField() excludeAllergens?: Allergen[];
+  @TagsField() tags?: Tag[];          // must have ALL of these, e.g. ?tags=no-pork,high-protein
+  @MealTypesField() mealType?: MealType[]; // any of these, e.g. ?mealType=breakfast
+  @IsOptional() @IsString() difficulty?: string;
+}
+
+/** Recipe allergens = union of its ingredients' allergens (optional ingredients included, for safety). */
+export function recipeAllergens(r: Recipe): Allergen[] {
+  const set = new Set<Allergen>();
+  r.ingredients?.forEach((ri) => ri.ingredient?.allergens?.forEach((a) => set.add(a)));
+  return ALLERGENS.filter((a) => set.has(a));
 }
 
 // ---------- Costing ----------
@@ -104,12 +122,14 @@ export class RecipesService {
 
   private present(r: Recipe, c: RecipeCost | undefined, withLines: boolean) {
     const { ingredients, ...rest } = r;
+    const allergensById = new Map(ingredients.map((i) => [i.ingredientId, i.ingredient?.allergens ?? []]));
     return {
       ...rest,
+      allergens: recipeAllergens(r),
       instructions: r.instructions ? r.instructions.split('\n').filter(Boolean) : [],
       ingredients: withLines
-        ? c?.lines
-        : ingredients.map((i) => ({ ingredientId: i.ingredientId, name: i.ingredient?.name, quantity: i.quantity, unit: i.unit, isOptional: i.isOptional })),
+        ? c?.lines.map((l) => ({ ...l, allergens: allergensById.get(l.ingredientId) ?? [] }))
+        : ingredients.map((i) => ({ ingredientId: i.ingredientId, name: i.ingredient?.name, quantity: i.quantity, unit: i.unit, isOptional: i.isOptional, allergens: i.ingredient?.allergens ?? [] })),
       estimatedCost: c ? { total: c.total, totalWithOptional: c.totalWithOptional, perServing: c.perServing, complete: c.complete } : null,
     };
   }
@@ -121,6 +141,13 @@ export class RecipesService {
       recipes = recipes.filter((r) => r.name.toLowerCase().includes(s) || r.description?.toLowerCase().includes(s));
     }
     if (q.category) recipes = recipes.filter((r) => r.category === q.category);
+    if (q.excludeAllergens?.length) {
+      const bad = new Set(q.excludeAllergens);
+      recipes = recipes.filter((r) => !recipeAllergens(r).some((a) => bad.has(a)));
+    }
+    if (q.tags?.length) recipes = recipes.filter((r) => q.tags!.every((t) => r.tags.includes(t)));
+    if (q.mealType?.length) recipes = recipes.filter((r) => q.mealType!.some((m) => r.mealTypes.includes(m)));
+    if (q.difficulty) recipes = recipes.filter((r) => r.difficulty === q.difficulty!.toLowerCase());
     const costs = await this.cost(recipes, q.location);
     let result = recipes.map((r) => this.present(r, costs.get(r.id), false));
     if (q.maxCost !== undefined) result = result.filter((r) => (r.estimatedCost?.total ?? Infinity) <= q.maxCost!);

@@ -12,14 +12,58 @@
       "Add marinade, vinegar, bay leaf and pepper; do not stir until it boils.",
       "Simmer for 35-40 minutes until tender and the sauce reduces."
     ],
+    "difficulty": "easy",
+    "tags": [
+      "high-protein"
+    ],
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "nutrition": {
+      "calories": 520,
+      "protein": 28,
+      "carbs": 4,
+      "fat": 43,
+      "fiber": 0
+    },
     "ingredients": [
-      { "name": "Pork Belly", "quantity": 500, "unit": "g" },
-      { "name": "Soy Sauce", "quantity": 80, "unit": "ml" },
-      { "name": "Vinegar", "quantity": 60, "unit": "ml" },
-      { "name": "Garlic", "quantity": 30, "unit": "g" },
-      { "name": "Bay Leaf", "quantity": 1, "unit": "pack", "optional": true },
-      { "name": "Black Pepper", "quantity": 2, "unit": "g" },
-      { "name": "Cooking Oil", "quantity": 2, "unit": "tbsp" }
+      {
+        "name": "Pork Belly",
+        "quantity": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Soy Sauce",
+        "quantity": 80,
+        "unit": "ml"
+      },
+      {
+        "name": "Vinegar",
+        "quantity": 60,
+        "unit": "ml"
+      },
+      {
+        "name": "Garlic",
+        "quantity": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Bay Leaf",
+        "quantity": 1,
+        "unit": "pack",
+        "optional": true
+      },
+      {
+        "name": "Black Pepper",
+        "quantity": 2,
+        "unit": "g"
+      },
+      {
+        "name": "Cooking Oil",
+        "quantity": 2,
+        "unit": "tbsp"
+      }
     ]
   },
   {
@@ -35,15 +79,64 @@
       "Pour in 1 L water and simmer for 20 minutes.",
       "Add sayote; cook 5 minutes. Add malunggay and turn off heat."
     ],
+    "difficulty": "easy",
+    "tags": [
+      "no-pork",
+      "high-protein",
+      "low-calorie"
+    ],
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "nutrition": {
+      "calories": 260,
+      "protein": 30,
+      "carbs": 8,
+      "fat": 12,
+      "fiber": 2
+    },
     "ingredients": [
-      { "name": "Chicken", "quantity": 500, "unit": "g" },
-      { "name": "Ginger", "quantity": 30, "unit": "g" },
-      { "name": "Garlic", "quantity": 10, "unit": "g" },
-      { "name": "Onion", "quantity": 50, "unit": "g" },
-      { "name": "Sayote", "quantity": 1, "unit": "pc" },
-      { "name": "Malunggay", "quantity": 1, "unit": "bundle" },
-      { "name": "Fish Sauce", "quantity": 30, "unit": "ml" },
-      { "name": "Cooking Oil", "quantity": 1, "unit": "tbsp" }
+      {
+        "name": "Chicken",
+        "quantity": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Ginger",
+        "quantity": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Garlic",
+        "quantity": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Onion",
+        "quantity": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Sayote",
+        "quantity": 1,
+        "unit": "pc"
+      },
+      {
+        "name": "Malunggay",
+        "quantity": 1,
+        "unit": "bundle"
+      },
+      {
+        "name": "Fish Sauce",
+        "quantity": 30,
+        "unit": "ml"
+      },
+      {
+        "name": "Cooking Oil",
+        "quantity": 1,
+        "unit": "tbsp"
+      }
     ]
   },
   {
@@ -59,15 +152,60 @@
       "Stir in sinigang mix and fish sauce to taste.",
       "Add kangkong, cook 1 minute, then serve."
     ],
+    "difficulty": "medium",
+    "tags": [],
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "nutrition": {
+      "calories": 380,
+      "protein": 22,
+      "carbs": 10,
+      "fat": 28,
+      "fiber": 3
+    },
     "ingredients": [
-      { "name": "Pork Belly", "quantity": 500, "unit": "g" },
-      { "name": "Sinigang Mix", "quantity": 1, "unit": "pack" },
-      { "name": "Tomato", "quantity": 150, "unit": "g" },
-      { "name": "Onion", "quantity": 80, "unit": "g" },
-      { "name": "Radish", "quantity": 200, "unit": "g" },
-      { "name": "String Beans", "quantity": 1, "unit": "bundle" },
-      { "name": "Kangkong", "quantity": 1, "unit": "bundle" },
-      { "name": "Fish Sauce", "quantity": 20, "unit": "ml" }
+      {
+        "name": "Pork Belly",
+        "quantity": 500,
+        "unit": "g"
+      },
+      {
+        "name": "Sinigang Mix",
+        "quantity": 1,
+        "unit": "pack"
+      },
+      {
+        "name": "Tomato",
+        "quantity": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Onion",
+        "quantity": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Radish",
+        "quantity": 200,
+        "unit": "g"
+      },
+      {
+        "name": "String Beans",
+        "quantity": 1,
+        "unit": "bundle"
+      },
+      {
+        "name": "Kangkong",
+        "quantity": 1,
+        "unit": "bundle"
+      },
+      {
+        "name": "Fish Sauce",
+        "quantity": 20,
+        "unit": "ml"
+      }
     ]
   },
   {
@@ -83,14 +221,59 @@
       "Add the cooked monggo and season with fish sauce.",
       "Add malunggay leaves, simmer 2 minutes and serve."
     ],
+    "difficulty": "easy",
+    "tags": [
+      "no-pork",
+      "pescatarian",
+      "high-protein"
+    ],
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "nutrition": {
+      "calories": 240,
+      "protein": 14,
+      "carbs": 38,
+      "fat": 4,
+      "fiber": 9
+    },
     "ingredients": [
-      { "name": "Mung Beans", "quantity": 250, "unit": "g" },
-      { "name": "Garlic", "quantity": 10, "unit": "g" },
-      { "name": "Onion", "quantity": 50, "unit": "g" },
-      { "name": "Tomato", "quantity": 100, "unit": "g" },
-      { "name": "Malunggay", "quantity": 1, "unit": "bundle" },
-      { "name": "Fish Sauce", "quantity": 20, "unit": "ml" },
-      { "name": "Cooking Oil", "quantity": 1, "unit": "tbsp" }
+      {
+        "name": "Mung Beans",
+        "quantity": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Garlic",
+        "quantity": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Onion",
+        "quantity": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Tomato",
+        "quantity": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Malunggay",
+        "quantity": 1,
+        "unit": "bundle"
+      },
+      {
+        "name": "Fish Sauce",
+        "quantity": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Cooking Oil",
+        "quantity": 1,
+        "unit": "tbsp"
+      }
     ]
   },
   {
@@ -106,15 +289,64 @@
       "Add string beans and chili; cook 5 minutes.",
       "Season with fish sauce and serve."
     ],
+    "difficulty": "easy",
+    "tags": [
+      "no-pork",
+      "pescatarian"
+    ],
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "nutrition": {
+      "calories": 210,
+      "protein": 4,
+      "carbs": 18,
+      "fat": 15,
+      "fiber": 4
+    },
     "ingredients": [
-      { "name": "Squash", "quantity": 500, "unit": "g" },
-      { "name": "String Beans", "quantity": 1, "unit": "bundle" },
-      { "name": "Coconut Milk", "quantity": 1, "unit": "can" },
-      { "name": "Garlic", "quantity": 10, "unit": "g" },
-      { "name": "Onion", "quantity": 50, "unit": "g" },
-      { "name": "Siling Labuyo", "quantity": 5, "unit": "g", "optional": true },
-      { "name": "Fish Sauce", "quantity": 15, "unit": "ml" },
-      { "name": "Cooking Oil", "quantity": 1, "unit": "tbsp" }
+      {
+        "name": "Squash",
+        "quantity": 500,
+        "unit": "g"
+      },
+      {
+        "name": "String Beans",
+        "quantity": 1,
+        "unit": "bundle"
+      },
+      {
+        "name": "Coconut Milk",
+        "quantity": 1,
+        "unit": "can"
+      },
+      {
+        "name": "Garlic",
+        "quantity": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Onion",
+        "quantity": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Siling Labuyo",
+        "quantity": 5,
+        "unit": "g",
+        "optional": true
+      },
+      {
+        "name": "Fish Sauce",
+        "quantity": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Cooking Oil",
+        "quantity": 1,
+        "unit": "tbsp"
+      }
     ]
   },
   {
@@ -129,13 +361,53 @@
       "Fry garlic in oil, add rice and toss for garlic rice.",
       "Fry eggs sunny side up and serve together."
     ],
+    "difficulty": "easy",
+    "tags": [
+      "no-pork",
+      "pescatarian",
+      "high-protein"
+    ],
+    "mealTypes": [
+      "breakfast"
+    ],
+    "nutrition": {
+      "calories": 650,
+      "protein": 38,
+      "carbs": 60,
+      "fat": 28,
+      "fiber": 1
+    },
     "ingredients": [
-      { "name": "Bangus", "quantity": 400, "unit": "g" },
-      { "name": "Egg", "quantity": 2, "unit": "pc" },
-      { "name": "Rice", "quantity": 300, "unit": "g" },
-      { "name": "Garlic", "quantity": 10, "unit": "g" },
-      { "name": "Salt", "quantity": 5, "unit": "g" },
-      { "name": "Cooking Oil", "quantity": 4, "unit": "tbsp" }
+      {
+        "name": "Bangus",
+        "quantity": 400,
+        "unit": "g"
+      },
+      {
+        "name": "Egg",
+        "quantity": 2,
+        "unit": "pc"
+      },
+      {
+        "name": "Rice",
+        "quantity": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Garlic",
+        "quantity": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Salt",
+        "quantity": 5,
+        "unit": "g"
+      },
+      {
+        "name": "Cooking Oil",
+        "quantity": 4,
+        "unit": "tbsp"
+      }
     ]
   }
 ]

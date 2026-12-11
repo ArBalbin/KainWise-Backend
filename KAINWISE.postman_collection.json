@@ -279,7 +279,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/recipes?search=adobo&maxCost=300",
+              "raw": "{{baseUrl}}/recipes?excludeAllergens=fish,dairy&tags=no-pork&mealType=lunch",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -288,12 +288,16 @@
               ],
               "query": [
                 {
-                  "key": "search",
-                  "value": "adobo"
+                  "key": "excludeAllergens",
+                  "value": "fish,dairy"
                 },
                 {
-                  "key": "maxCost",
-                  "value": "300"
+                  "key": "tags",
+                  "value": "no-pork"
+                },
+                {
+                  "key": "mealType",
+                  "value": "lunch"
                 }
               ]
             },
@@ -364,7 +368,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Tortang Talong\",\n  \"category\": \"ulam\",\n  \"servings\": 2,\n  \"instructions\": [\n    \"Grill eggplant\",\n    \"Dip in beaten egg\",\n    \"Fry\"\n  ],\n  \"ingredients\": [\n    {\n      \"ingredientId\": 5,\n      \"quantity\": 2,\n      \"unit\": \"pc\"\n    },\n    {\n      \"ingredientId\": 18,\n      \"quantity\": 3,\n      \"unit\": \"tbsp\"\n    }\n  ]\n}"
+              "raw": "{\n  \"name\": \"Tortang Talong\",\n  \"category\": \"ulam\",\n  \"servings\": 2,\n  \"instructions\": [\n    \"Grill eggplant\",\n    \"Dip in beaten egg\",\n    \"Fry\"\n  ],\n  \"ingredients\": [\n    {\n      \"ingredientId\": 5,\n      \"quantity\": 2,\n      \"unit\": \"pc\"\n    },\n    {\n      \"ingredientId\": 18,\n      \"quantity\": 3,\n      \"unit\": \"tbsp\"\n    }\n  ],\n  \"difficulty\": \"easy\",\n  \"tags\": [\n    \"vegetarian\"\n  ],\n  \"mealTypes\": [\n    \"breakfast\",\n    \"lunch\"\n  ],\n  \"nutrition\": {\n    \"calories\": 210,\n    \"protein\": 11,\n    \"carbs\": 9,\n    \"fat\": 15,\n    \"fiber\": 4\n  }\n}"
             }
           }
         },
@@ -521,7 +525,43 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Eggplant\",\n  \"category\": \"vegetables\",\n  \"defaultUnit\": \"kg\",\n  \"price\": 70,\n  \"source\": \"DA Bantay Presyo\",\n  \"location\": \"Naga City Public Market\"\n}"
+              "raw": "{\n  \"name\": \"Eggplant\",\n  \"category\": \"vegetables\",\n  \"defaultUnit\": \"kg\",\n  \"price\": 70,\n  \"source\": \"DA Bantay Presyo\",\n  \"location\": \"Naga City Public Market\",\n  \"allergens\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Update ingredient allergens (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ingredients/16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ingredients",
+                "16"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergens\": [\n    \"soy\",\n    \"gluten\"\n  ]\n}"
             }
           }
         },
@@ -723,7 +763,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"contact\": \"0917 123 4567\",\n  \"description\": \"Updated\"\n}"
+              "raw": "{\n  \"contact\": \"0917 123 4567\",\n  \"hours\": \"6:00 AM - 8:00 PM\"\n}"
             }
           }
         },
@@ -817,7 +857,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/menu?maxPrice=100",
+              "raw": "{{baseUrl}}/menu?available=true",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -826,8 +866,8 @@
               ],
               "query": [
                 {
-                  "key": "maxPrice",
-                  "value": "100"
+                  "key": "available",
+                  "value": "true"
                 }
               ]
             },
@@ -867,7 +907,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Chicken Tinola\",\n  \"price\": 80,\n  \"servings\": 1,\n  \"recipeId\": 2\n}"
+              "raw": "{\n  \"name\": \"Chicken Tinola\",\n  \"price\": 80,\n  \"servings\": 1,\n  \"recipeId\": 2,\n  \"isLimited\": false,\n  \"allergens\": [\n    \"fish\"\n  ],\n  \"tags\": [\n    \"no-pork\",\n    \"high-protein\"\n  ],\n  \"mealTypes\": [\n    \"lunch\",\n    \"dinner\"\n  ],\n  \"nutrition\": {\n    \"calories\": 300,\n    \"protein\": 32,\n    \"carbs\": 9,\n    \"fat\": 14,\n    \"fiber\": 2\n  }\n}"
             }
           }
         },
@@ -1179,7 +1219,69 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"type\": \"price_report\",\n  \"subject\": \"Pork price outdated\",\n  \"message\": \"Pork belly is ₱400/kg at Naga market now.\",\n  \"rating\": 4\n}"
+              "raw": "{\n  \"subject\": \"Sulit!\",\n  \"message\": \"Malambot ang karne, babalik ako.\",\n  \"rating\": 5,\n  \"targetType\": \"menu\",\n  \"targetId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Reviews for a menu item (public)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/feedback/reviews?menuItemId=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "feedback",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "menuItemId",
+                  "value": "1"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Reviews for a store (public)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/feedback/reviews?merchantId=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "feedback",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "merchantId",
+                  "value": "1"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
@@ -1380,6 +1482,89 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"recipeId\": 1,\n  \"servings\": 2\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (admin)",
+      "item": [
+        {
+          "name": "List users (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users?role=user&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "user"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Change user role (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/5/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "5",
+                "role"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"merchant\"\n}"
             }
           }
         }

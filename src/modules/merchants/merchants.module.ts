@@ -4,14 +4,15 @@ import {
 } from '@nestjs/common';
 import { PartialType } from '@nestjs/mapped-types';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
-  IsBoolean, IsIn, IsInt, IsLatitude, IsLongitude, IsNotEmpty, IsNumber, IsOptional,
+  IsBoolean, IsIn, IsInt, ValidateNested, IsLatitude, IsLongitude, IsNotEmpty, IsNumber, IsOptional,
   IsPositive, IsString, IsUrl, MaxLength, Min,
 } from 'class-validator';
 import { Repository } from 'typeorm';
 import { AuthUser, ClientIp, CurrentUser, Public, Roles } from '../../common/auth';
-import { MERCHANT_STATUSES, MerchantStatus } from '../../common/constants';
+import { Allergen, MealType, MERCHANT_STATUSES, MerchantStatus, Tag } from '../../common/constants';
+import { AllergensField, MealTypesField, NutritionDto, TagsField } from '../../common/food-meta.dto';
 import { MenuItem, Merchant, Recipe } from '../../entities';
 import { ActivityService } from '../activity/activity.module';
 
@@ -23,6 +24,8 @@ export class UpdateMerchantDto {
   @IsOptional() @IsString() @MaxLength(100) barangay?: string;
   @IsOptional() @IsString() @MaxLength(255) address?: string;
   @IsOptional() @IsString() @MaxLength(50) contact?: string;
+  /** Free text, e.g. "6:00 AM - 8:00 PM" */
+  @IsOptional() @IsString() @MaxLength(120) hours?: string | null;
   @IsOptional() @Type(() => Number) @IsLatitude() latitude?: number;
   @IsOptional() @Type(() => Number) @IsLongitude() longitude?: number;
 }
@@ -49,7 +52,14 @@ export class CreateMenuItemDto {
   @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0, { message: 'price cannot be negative' }) price: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) servings?: number;
   @IsOptional() @IsBoolean() isAvailable?: boolean;
+  /** Limited / special item. Default false. */
+  @IsOptional() @IsBoolean() isLimited?: boolean;
   @IsOptional() @IsUrl() imageUrl?: string;
+  /** null or omitted = not declared yet; [] = declared allergen-free. */
+  @AllergensField() allergens?: Allergen[] | null;
+  @TagsField() tags?: Tag[];
+  @MealTypesField() mealTypes?: MealType[];
+  @IsOptional() @ValidateNested() @Type(() => NutritionDto) nutrition?: NutritionDto | null;
 }
 
 export class UpdateMenuItemDto extends PartialType(CreateMenuItemDto) {}
@@ -60,6 +70,13 @@ class MenuQueryDto {
   @IsOptional() @IsString() search?: string;
   @IsOptional() @IsString() barangay?: string;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0) maxPrice?: number;
+  /** Hide items containing any of these. Items with undeclared allergens are hidden too (safety). */
+  @AllergensField() excludeAllergens?: Allergen[];
+  @TagsField() tags?: Tag[];
+  @MealTypesField() mealType?: MealType[];
+  @IsOptional() @Transform(({ value }) => value === true || value === 'true') @IsBoolean() isLimited?: boolean;
+  /** Optional: available=true hides sold-out items, available=false shows only sold-out. */
+  @IsOptional() @Transform(({ value }) => value === true || value === 'true') @IsBoolean() available?: boolean;
 }
 
 // =============== Merchants ===============
@@ -98,7 +115,8 @@ export class MerchantsService {
     if (!m) throw new NotFoundException('Merchant not found');
     const privileged = viewer?.role === 'admin' || (viewer && m.ownerId === viewer.id);
     if (m.status !== 'verified' && !privileged) throw new NotFoundException('Merchant not found');
-    if (!privileged) m.menuItems = m.menuItems.filter((i) => i.isAvailable);
+    // Sold-out items (isAvailable = false) are kept so the UI can label them; available first, then by price.
+    m.menuItems.sort((a, b) => Number(b.isAvailable) - Number(a.isAvailable) || a.price - b.price);
     return m;
   }
 
@@ -174,22 +192,33 @@ export class MenuService {
     const qb = this.repo
       .createQueryBuilder('mi')
       .innerJoinAndSelect('mi.merchant', 'm')
-      .orderBy('mi.price', 'ASC');
+      .orderBy('mi.isAvailable', 'DESC') // sold-out items last
+      .addOrderBy('mi.price', 'ASC');
 
-    // Owners/admins asking for one store see everything in it; others see only live items.
+    // Public sees items (incl. sold out) from verified stores only; owners/admins asking for
+    // their own merchantId also see their store while it's pending/suspended.
     let privileged = false;
     if (q.merchantId && viewer) {
       const m = await this.merchants.findOneBy({ id: q.merchantId });
       privileged = viewer.role === 'admin' || m?.ownerId === viewer.id;
     }
-    if (!privileged) qb.andWhere("m.status = 'verified'").andWhere('mi.isAvailable = 1');
+    if (!privileged) qb.andWhere("m.status = 'verified'");
+    if (q.available !== undefined) qb.andWhere('mi.isAvailable = :av', { av: q.available ? 1 : 0 });
 
     if (q.merchantId) qb.andWhere('mi.merchantId = :mid', { mid: q.merchantId });
     if (q.recipeId) qb.andWhere('mi.recipeId = :rid', { rid: q.recipeId });
     if (q.search) qb.andWhere('mi.name LIKE :s', { s: `%${q.search}%` });
     if (q.barangay) qb.andWhere('m.barangay = :b', { b: q.barangay });
     if (q.maxPrice !== undefined) qb.andWhere('mi.price <= :mp', { mp: q.maxPrice });
-    return qb.getMany();
+    if (q.isLimited !== undefined) qb.andWhere('mi.isLimited = :lim', { lim: q.isLimited ? 1 : 0 });
+    let items = await qb.getMany();
+    if (q.excludeAllergens?.length) {
+      const bad = new Set(q.excludeAllergens);
+      items = items.filter((i) => i.allergens !== null && !i.allergens.some((a) => bad.has(a)));
+    }
+    if (q.tags?.length) items = items.filter((i) => q.tags!.every((t) => i.tags.includes(t)));
+    if (q.mealType?.length) items = items.filter((i) => q.mealType!.some((m) => i.mealTypes.includes(m)));
+    return items;
   }
 
   private async resolveMerchant(dto: CreateMenuItemDto, actor: AuthUser): Promise<Merchant> {

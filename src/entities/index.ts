@@ -3,7 +3,8 @@ import {
   PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn,
 } from 'typeorm';
 import {
-  boolTransformer, decimalTransformer, FEEDBACK_STATUSES, FEEDBACK_TYPES,
+  Allergen, jsonArrayTransformer, jsonNullableTransformer, MealType, Nutrition, Tag,
+  boolTransformer, decimalTransformer, FEEDBACK_STATUSES, FEEDBACK_TARGET_TYPES, FeedbackTargetType, FEEDBACK_TYPES,
   MERCHANT_STATUSES, MerchantStatus, Role, ROLES, Unit, UNITS,
 } from '../common/constants';
 
@@ -27,6 +28,7 @@ export class Ingredient {
   @Column({ length: 100, unique: true }) name: string;
   @Column({ type: 'varchar', length: 50, nullable: true }) category: string | null;
   @Column({ name: 'default_unit', type: 'enum', enum: UNITS }) defaultUnit: Unit;
+  @Column({ type: 'json', nullable: true, transformer: jsonArrayTransformer }) allergens: Allergen[];
   @CreateDateColumn({ name: 'created_at' }) createdAt: Date;
   @UpdateDateColumn({ name: 'updated_at' }) updatedAt: Date;
   @OneToMany(() => IngredientPrice, (p) => p.ingredient) prices: IngredientPrice[];
@@ -58,6 +60,10 @@ export class Recipe {
   @Column({ name: 'cook_time_min', type: 'int', nullable: true, unsigned: true }) cookTimeMin: number | null;
   @Column({ type: 'text', nullable: true }) instructions: string | null;
   @Column({ name: 'image_url', type: 'varchar', length: 500, nullable: true }) imageUrl: string | null;
+  @Column({ type: 'varchar', length: 20, nullable: true }) difficulty: string | null;
+  @Column({ type: 'json', nullable: true, transformer: jsonArrayTransformer }) tags: Tag[];
+  @Column({ name: 'meal_types', type: 'json', nullable: true, transformer: jsonArrayTransformer }) mealTypes: MealType[];
+  @Column({ type: 'json', nullable: true, transformer: jsonNullableTransformer }) nutrition: Nutrition | null;
   @Column({ name: 'created_by', type: 'int', nullable: true, unsigned: true }) createdBy: number | null;
   @CreateDateColumn({ name: 'created_at' }) createdAt: Date;
   @UpdateDateColumn({ name: 'updated_at' }) updatedAt: Date;
@@ -90,6 +96,7 @@ export class Merchant {
   @Column({ type: 'varchar', length: 100, nullable: true }) barangay: string | null;
   @Column({ type: 'varchar', length: 255, nullable: true }) address: string | null;
   @Column({ type: 'varchar', length: 50, nullable: true }) contact: string | null;
+  @Column({ type: 'varchar', length: 120, nullable: true }) hours: string | null;
   @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true, transformer: decimalTransformer }) latitude: number | null;
   @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true, transformer: decimalTransformer }) longitude: number | null;
   @Column({ type: 'enum', enum: MERCHANT_STATUSES, default: 'pending' }) status: MerchantStatus;
@@ -110,7 +117,13 @@ export class MenuItem {
   @Column({ type: 'decimal', precision: 10, scale: 2, transformer: decimalTransformer }) price: number;
   @Column({ unsigned: true, default: 1 }) servings: number;
   @Column({ name: 'is_available', type: 'tinyint', default: 1, transformer: boolTransformer }) isAvailable: boolean;
+  @Column({ name: 'is_limited', type: 'tinyint', default: 0, transformer: boolTransformer }) isLimited: boolean;
   @Column({ name: 'image_url', type: 'varchar', length: 500, nullable: true }) imageUrl: string | null;
+  /** null = merchant hasn't declared allergens yet; [] = declared allergen-free. */
+  @Column({ type: 'json', nullable: true, transformer: jsonNullableTransformer }) allergens: Allergen[] | null;
+  @Column({ type: 'json', nullable: true, transformer: jsonArrayTransformer }) tags: Tag[];
+  @Column({ name: 'meal_types', type: 'json', nullable: true, transformer: jsonArrayTransformer }) mealTypes: MealType[];
+  @Column({ type: 'json', nullable: true, transformer: jsonNullableTransformer }) nutrition: Nutrition | null;
   @CreateDateColumn({ name: 'created_at' }) createdAt: Date;
   @UpdateDateColumn({ name: 'updated_at' }) updatedAt: Date;
 }
@@ -149,6 +162,8 @@ export class Feedback {
   @Column({ length: 150 }) subject: string;
   @Column({ type: 'text' }) message: string;
   @Column({ type: 'tinyint', unsigned: true, nullable: true }) rating: number | null;
+  @Column({ name: 'target_type', type: 'enum', enum: FEEDBACK_TARGET_TYPES, nullable: true }) targetType: FeedbackTargetType | null;
+  @Column({ name: 'target_id', type: 'int', unsigned: true, nullable: true }) targetId: number | null;
   @Column({ type: 'enum', enum: FEEDBACK_STATUSES, default: 'open' }) status: string;
   @Column({ name: 'admin_response', type: 'text', nullable: true }) adminResponse: string | null;
   @CreateDateColumn({ name: 'created_at' }) createdAt: Date;

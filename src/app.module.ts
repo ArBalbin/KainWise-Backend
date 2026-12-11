@@ -11,6 +11,7 @@ import { MerchantsModule } from './modules/merchants/merchants.module';
 import { RecipesModule } from './modules/recipes/recipes.module';
 import { RecommendModule } from './modules/recommend/recommend.module';
 import { UserDataModule } from './modules/user-data/user-data.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Controller()
 class HealthController {
@@ -30,6 +31,7 @@ class HealthController {
     RecipesModule,
     MerchantsModule,
     UserDataModule,
+    UsersModule,
     RecommendModule,
   ],
   controllers: [HealthController],

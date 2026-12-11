@@ -23,6 +23,7 @@ export interface EngineRecipe {
   category: string | null;
   servings: number;
   imageUrl: string | null;
+  allergens: string[];
   lines: EngineLine[]; // already scaled to requested servings
 }
 
@@ -32,6 +33,8 @@ export interface EngineMenuItem {
   price: number;
   servings: number;
   recipeId: number | null;
+  allergens: string[] | null; // null = not declared by the merchant
+  isLimited: boolean;
   merchant: { id: number; name: string; barangay: string | null; area: string | null };
 }
 
@@ -61,6 +64,7 @@ export function recommendCook(recipes: EngineRecipe[], opts: CookOptions) {
       category: r.category,
       imageUrl: r.imageUrl,
       servings: r.servings,
+      allergens: r.allergens,
       matchPct,
       haveCount: haveLines.length,
       requiredCount: required.length,
@@ -104,6 +108,8 @@ export function recommendBuy(items: EngineMenuItem[], opts: BuyOptions) {
         menuItemId: i.id,
         name: i.name,
         merchant: i.merchant,
+        allergens: i.allergens,
+        isLimited: i.isLimited,
         unitPrice: i.price,
         servingsPerOrder: i.servings,
         orders,
@@ -134,7 +140,7 @@ export function compare(recipe: EngineRecipe, have: Set<number>, items: EngineMe
     .map((i) => {
       const orders = ordersNeeded(people, i.servings);
       const total = round2(orders * i.price);
-      return { menuItemId: i.id, name: i.name, merchant: i.merchant, unitPrice: i.price, orders, total, perPerson: round2(total / people) };
+      return { menuItemId: i.id, name: i.name, merchant: i.merchant, allergens: i.allergens, isLimited: i.isLimited, unitPrice: i.price, orders, total, perPerson: round2(total / people) };
     })
     .sort((a, b) => a.total - b.total);
 
@@ -150,7 +156,7 @@ export function compare(recipe: EngineRecipe, have: Set<number>, items: EngineMe
   }
 
   return {
-    recipe: { id: recipe.id, name: recipe.name, servings: people },
+    recipe: { id: recipe.id, name: recipe.name, servings: people, allergens: recipe.allergens },
     cook: {
       total: cookCost,
       fullTotal: fullCookCost,

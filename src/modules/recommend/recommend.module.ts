@@ -6,8 +6,10 @@ import {
 } from 'class-validator';
 import { Repository } from 'typeorm';
 import { AuthUser, CurrentUser, Public } from '../../common/auth';
+import { Allergen } from '../../common/constants';
+import { AllergensField } from '../../common/food-meta.dto';
 import { MenuItem, PantryItem, Recipe } from '../../entities';
-import { RecipesModule, RecipesService } from '../recipes/recipes.module';
+import { recipeAllergens, RecipesModule, RecipesService } from '../recipes/recipes.module';
 import { compare, EngineMenuItem, EngineRecipe, recommendBuy, recommendCook } from './engine';
 
 // ---------- DTOs ----------
@@ -21,6 +23,8 @@ export class CookDto {
   @IsOptional() @IsString() category?: string;
   @IsOptional() @IsString() location?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit?: number;
+  /** Skip recipes containing any of these allergens. */
+  @AllergensField() excludeAllergens?: Allergen[];
 }
 
 export class BuyDto {
@@ -30,6 +34,8 @@ export class BuyDto {
   @IsOptional() @IsString() area?: string;
   @IsOptional() @IsString() location?: string; // for ingredient prices in the home-cook comparison
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit?: number;
+  /** Skip items containing any of these allergens (items with undeclared allergens are skipped too). */
+  @AllergensField() excludeAllergens?: Allergen[];
 }
 
 export class CompareDto {
@@ -67,6 +73,7 @@ export class RecommendService {
       category: r.category,
       servings: servings ?? r.servings,
       imageUrl: r.imageUrl,
+      allergens: recipeAllergens(r),
       lines: costs.get(r.id)!.lines.map((l) => ({
         ingredientId: l.ingredientId, name: l.name, quantity: l.quantity, unit: l.unit, isOptional: l.isOptional, cost: l.cost,
       })),
@@ -87,6 +94,7 @@ export class RecommendService {
     const rows = await qb.getMany();
     return rows.map<EngineMenuItem>((i) => ({
       id: i.id, name: i.name, price: i.price, servings: i.servings, recipeId: i.recipeId,
+      allergens: i.allergens, isLimited: i.isLimited,
       merchant: { id: i.merchant.id, name: i.merchant.name, barangay: i.merchant.barangay, area: i.merchant.area },
     }));
   }
@@ -94,6 +102,10 @@ export class RecommendService {
   async cook(dto: CookDto, user?: AuthUser) {
     let recipes = await this.recipes.loadAll();
     if (dto.category) recipes = recipes.filter((r) => r.category === dto.category);
+    if (dto.excludeAllergens?.length) {
+      const bad = new Set<string>(dto.excludeAllergens);
+      recipes = recipes.filter((r) => !recipeAllergens(r).some((a) => bad.has(a)));
+    }
     const have = await this.haveSet(dto.ingredientIds, dto.usePantry, user);
     const er = await this.engineRecipes(recipes, dto.location, dto.servings);
     const results = recommendCook(er, { have, budget: dto.budget, minMatch: dto.minMatch, limit: dto.limit });
@@ -102,7 +114,11 @@ export class RecommendService {
 
   async buy(dto: BuyDto) {
     const people = dto.people ?? 1;
-    const items = await this.liveMenu({ barangay: dto.barangay, area: dto.area });
+    let items = await this.liveMenu({ barangay: dto.barangay, area: dto.area });
+    if (dto.excludeAllergens?.length) {
+      const bad = new Set<string>(dto.excludeAllergens);
+      items = items.filter((i) => i.allergens !== null && !i.allergens.some((a) => bad.has(a)));
+    }
     const recipeIds = [...new Set(items.map((i) => i.recipeId).filter((x): x is number => !!x))];
     const homeCostByRecipe = new Map<number, number>();
     if (recipeIds.length) {
