@@ -38,9 +38,12 @@ Check it's running: `GET http://localhost:3000/health`.
 
 Put the frontend data into `database/seed-data/` as JSON in this shape, then run `npm run db:seed`:
 
-- `ingredients.json`: `[{ name, category, unit, price, source, location }]`
-- `recipes.json`: `[{ name, description, category, servings, prepTime, cookTime, instructions: [..], image, ingredients: [{ name, quantity, unit, optional }] }]`
-- `merchants.json`: `[{ name, area, barangay, address, contact, status, owner: { name, email }, menu: [{ name, price, servings, recipe }] }]`
+- `ingredients.json`: `[{ name, category, unit, price, source, location, allergens }]`
+- `recipes.json`: `[{ name, description, category, servings, prepTime, cookTime, instructions: [..], image, difficulty, tags, mealTypes, nutrition, ingredients: [{ name, quantity, unit, optional }] }]`
+- `merchants.json`: `[{ name, description, area, barangay, address, contact, hours, status, owner: { name, email }, menu: [{ name, price, servings, recipe, description, isAvailable, isLimited, allergens, tags, mealTypes, nutrition }] }]`
+- `reviews.json`: `[{ user, menuItem, rating, subject, message }]`. `user` is a seeded account's email, or `null` for anonymous. `menuItem` is the menu item's name
+
+Allowed values for `allergens`, `tags`, `mealTypes` and `nutrition` are listed under **Food metadata** below.
 
 Recipe ingredients and menu `recipe` fields are matched **by name**, so the names have to be the same in each file. If a unit is invalid or an ingredient name is unknown, the seed stops with an error that names it.
 
@@ -66,6 +69,7 @@ src/
     recipes/            CRUD + costing
     merchants/          merchants + menu (owner checks)
     user-data/          favorites, pantry, feedback
+    users/              admin: list users, change roles
     recommend/          engine.ts (pure logic) + endpoints
     activity/           activity_log writer + admin viewer (FR 15)
   scripts/              run-schema.ts, seed.ts
@@ -230,3 +234,38 @@ const authed = (path, opts = {}) => fetch(`${API}${path}`, {
 CORS origins are set with `CORS_ORIGIN` in `.env` (default Vite port 5173).
 
 Import `KAINWISE.postman_collection.json` into Postman. **Login** requests save `{{token}}` automatically.
+
+---
+
+## 5. Deployment (Render + Aiven MySQL)
+
+### Database connection over SSL
+Aiven requires SSL with its own CA certificate. Both `src/config/database.ts` (inside the options object) and `src/scripts/run-schema.ts` (inside `createConnection`) need:
+
+```ts
+ssl: process.env.DB_CA
+  ? { ca: process.env.DB_CA.replace(/\\n/g, '\n'), rejectUnauthorized: true }
+  : undefined,
+```
+
+Leave `DB_CA` unset for a local MySQL.
+
+### Load the data (once, from your computer)
+1. Create a MySQL service in Aiven and download its CA certificate.
+2. Back up your `.env`, then point it to Aiven: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=kainwise`, and `DB_CA="<full certificate>"`.
+3. Set your own `ADMIN_PASSWORD` and `SEED_MERCHANT_PASSWORD`. The defaults in this README are public.
+4. Run `npm run db:reset`. ⚠️ This **drops all tables** in the database that `.env` points to.
+5. Restore your local `.env`.
+
+The seeded user `juan@kainwise.test` has a fixed password in `src/scripts/seed.ts`. Disable or change it on a public deployment.
+
+### Render web service
+| Setting | Value |
+|---|---|
+| Build command | `npm ci --include=dev && npm run build` |
+| Start command | `npm run start:prod` |
+| Health check path | `/health` |
+
+Environment variables: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_CA` (the full certificate, no quotes), `JWT_SECRET` (long and random), `JWT_EXPIRES_IN`, `CORS_ORIGIN` (the frontend's URL), `NODE_VERSION=22`. Don't set `PORT`; Render provides it.
+
+On Render's free plan the service sleeps when idle, so the first request is slow.
