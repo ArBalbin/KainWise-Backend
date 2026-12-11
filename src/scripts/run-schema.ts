@@ -17,6 +17,10 @@ async function main() {
     port: Number(process.env.DB_PORT ?? 3306),
     user: process.env.DB_USER ?? 'root',
     password: process.env.DB_PASSWORD ?? '',
+    // Cloud MySQL (Aiven) needs SSL. DB_CA is unset for local MySQL.
+    ssl: process.env.DB_CA
+      ? { ca: process.env.DB_CA.replace(/\\n/g, '\n'), rejectUnauthorized: true }
+      : undefined,
     multipleStatements: true,
   });
   await conn.query(sql);

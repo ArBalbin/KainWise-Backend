@@ -10,6 +10,10 @@ export const dbOptions = (): DataSourceOptions => ({
   username: process.env.DB_USER ?? 'root',
   password: process.env.DB_PASSWORD ?? '',
   database: process.env.DB_NAME ?? 'kainwise',
+  // Cloud MySQL (Aiven) needs SSL. DB_CA is unset for local MySQL.
+  ssl: process.env.DB_CA
+    ? { ca: process.env.DB_CA.replace(/\\n/g, '\n'), rejectUnauthorized: true }
+    : undefined,
   entities: ENTITIES,
   synchronize: false,
   logging: process.env.DB_LOGGING === 'true',
