@@ -30,9 +30,11 @@ Check it's running: `GET http://localhost:3000/health`.
 
 | Role | Email | Password |
 |---|---|---|
-| admin | admin@kainwise.test | `Admin@12345` (from `.env`) |
-| merchant | nena@kainwise.test, jun@kainwise.test, mae@kainwise.test | `Merchant@123` |
-| user | juan@kainwise.test | `User@1234` |
+| admin | admin@kainwise.test | `Admin@12345` (set with `ADMIN_PASSWORD` in `.env`) |
+| merchant | nena@kainwise.test, jun@kainwise.test, mae@kainwise.test | `Merchant@123` (set with `SEED_MERCHANT_PASSWORD`) |
+| user | juan@kainwise.test | `User@1234` (set with `SEED_USER_PASSWORD`) |
+
+These defaults are public. **Set your own three passwords in `.env` before seeding any shared or live database.**
 
 ### Using the frontend's `src/data/`
 
@@ -114,7 +116,7 @@ Allowed values. Anything else returns **400**. Values are lowercased automatical
 - **Recipes** get `allergens` **computed** from their ingredients, including optional ones, so it can't be set directly. A recipe also has `tags`, `mealTypes`, `nutrition` and `difficulty`.
 - **Menu items** have `allergens`, `tags`, `mealTypes`, `nutrition` and `isLimited` (default `false`).
   ⚠️ For menu items, `allergens: null` means **not declared yet**, while `allergens: []` means **declared: no allergens**. Show these differently in the UI.
-- Filters on `GET /recipes`, `GET /menu`, `/recommend/cook` and `/recommend/buy`:
+- Filters on `GET /recipes` and `GET /menu` (query parameters). `/recommend/cook` and `/recommend/buy` accept only `excludeAllergens`, in the request body:
   - `excludeAllergens=fish,dairy` hides anything containing those allergens. On menus it **also hides items with undeclared allergens**, because their safety can't be confirmed.
   - `tags=no-pork,high-protein` returns only items that have **all** of these tags (recipes and menu).
   - `mealType=breakfast` returns items with **any** of these meal types (recipes and menu).
@@ -218,8 +220,10 @@ Returns `{ cook: { total, perPerson, lines }, buy: { cheapest, options }, verdic
 
 ## 4. Frontend quick start (for Member 2)
 
+Live API: `https://kainwise-backend.onrender.com` (free Render plan: the first request after a pause is slow). Local API: `http://localhost:3000`.
+
 ```js
-const API = 'http://localhost:3000';
+const API = 'https://kainwise-backend.onrender.com'; // or 'http://localhost:3000'
 const { accessToken } = await fetch(`${API}/auth/login`, {
   method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ email, password }),
@@ -231,33 +235,25 @@ const authed = (path, opts = {}) => fetch(`${API}${path}`, {
   headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}`, ...opts.headers },
 }).then(r => r.json());
 ```
-CORS origins are set with `CORS_ORIGIN` in `.env` (default Vite port 5173).
+CORS origins are set with `CORS_ORIGIN` (comma-separated, no trailing slash; default `http://localhost:5173`). In Render, add the deployed frontend URL there, for example `http://localhost:5173,https://kain-wise.vercel.app`.
 
 Import `KAINWISE.postman_collection.json` into Postman. **Login** requests save `{{token}}` automatically.
 
 ---
 
-## 5. Deployment (Render + Aiven MySQL)
+## 5. Deployment (Render + TiDB Cloud)
+
+The API runs on a Render web service and the database on TiDB Cloud Starter (MySQL-compatible, TLS required).
 
 ### Database connection over SSL
-Aiven requires SSL with its own CA certificate. Both `src/config/database.ts` (inside the options object) and `src/scripts/run-schema.ts` (inside `createConnection`) need:
-
-```ts
-ssl: process.env.DB_CA
-  ? { ca: process.env.DB_CA.replace(/\\n/g, '\n'), rejectUnauthorized: true }
-  : undefined,
-```
-
-Leave `DB_CA` unset for a local MySQL.
+Both `src/config/database.ts` and `src/scripts/run-schema.ts` read `DB_CA`. When it is set, the connection uses SSL and verifies the server certificate. TiDB Cloud certificates come from Let's Encrypt, so `DB_CA` is the **ISRG Root X1** certificate (`https://letsencrypt.org/certs/isrgrootx1.pem`). Leave `DB_CA` unset for a local MySQL.
 
 ### Load the data (once, from your computer)
-1. Create a MySQL service in Aiven and download its CA certificate.
-2. Back up your `.env`, then point it to Aiven: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=kainwise`, and `DB_CA="<full certificate>"`.
-3. Set your own `ADMIN_PASSWORD` and `SEED_MERCHANT_PASSWORD`. The defaults in this README are public.
+1. In TiDB Cloud, create a Starter instance and open **Connect** to get the host, port (`4000`), user (it ends with `.root`) and password.
+2. Back up your local `.env` **outside the project folder**, then set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=kainwise` and `DB_CA="<full certificate, with the BEGIN and END lines>"`.
+3. Set your own `ADMIN_PASSWORD`, `SEED_MERCHANT_PASSWORD` and `SEED_USER_PASSWORD`. The defaults in this README are public.
 4. Run `npm run db:reset`. ⚠️ This **drops all tables** in the database that `.env` points to.
 5. Restore your local `.env`.
-
-The seeded user `juan@kainwise.test` has a fixed password in `src/scripts/seed.ts`. Disable or change it on a public deployment.
 
 ### Render web service
 | Setting | Value |
@@ -266,6 +262,6 @@ The seeded user `juan@kainwise.test` has a fixed password in `src/scripts/seed.t
 | Start command | `npm run start:prod` |
 | Health check path | `/health` |
 
-Environment variables: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_CA` (the full certificate, no quotes), `JWT_SECRET` (long and random), `JWT_EXPIRES_IN`, `CORS_ORIGIN` (the frontend's URL), `NODE_VERSION=22`. Don't set `PORT`; Render provides it.
+Environment variables: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_CA`, `JWT_SECRET` (long and random), `JWT_EXPIRES_IN`, `CORS_ORIGIN` (the frontend's URL), `NODE_VERSION=22`. Don't set `PORT`; Render provides it. In Render's "Add from .env" box, quotes around `DB_CA` are fine, but check that the saved value has no quotes.
 
-On Render's free plan the service sleeps when idle, so the first request is slow.
+On Render's free plan the service sleeps when idle, so the first request is slow. TiDB Cloud Starter has monthly usage limits on its free tier.
